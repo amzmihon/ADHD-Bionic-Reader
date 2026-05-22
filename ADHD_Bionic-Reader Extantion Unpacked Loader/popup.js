@@ -1,7 +1,7 @@
 const DEFAULT_SETTINGS = {
   enabled: true,
   fixationRatio: 0.4,
-  bionicBoldness: 1.2,
+  bionicBoldness: 2.0,
   blacklist: [],
   showFloatingTTS: true,
   voiceSpeed: 1.0,
@@ -56,81 +56,83 @@ async function init() {
     try {
       const url = new URL(tab.url);
       currentHostname = url.hostname;
-      currentDomainEl.textContent = currentHostname;
+      if (currentDomainEl) currentDomainEl.textContent = currentHostname;
 
       chrome.tabs.sendMessage(tab.id, { action: "ping" }).catch(() => {
-        currentDomainEl.textContent = "⚠️ Extension disabled on this page";
-        currentDomainEl.style.color = "#d32f2f";
+        if (currentDomainEl) {
+          currentDomainEl.textContent = "⚠️ Extension disabled on this page";
+          currentDomainEl.style.color = "#d32f2f";
+        }
         disableAllInputs();
       });
     } catch (e) {
-      currentDomainEl.textContent = "Invalid URL";
-      blacklistBtn.disabled = true;
+      if (currentDomainEl) currentDomainEl.textContent = "Invalid URL";
+      if (blacklistBtn) blacklistBtn.disabled = true;
     }
   } else {
-    currentDomainEl.textContent = "Cannot access tab";
-    blacklistBtn.disabled = true;
+    if (currentDomainEl) currentDomainEl.textContent = "Cannot access tab";
+    if (blacklistBtn) blacklistBtn.disabled = true;
   }
 
   chrome.storage.sync.get(DEFAULT_SETTINGS, (settings) => {
     currentSettings = settings;
-    enableToggle.checked = settings.enabled;
-    fixationSlider.value = settings.fixationRatio * 100;
-    fixationValue.textContent = `${fixationSlider.value}%`;
-    boldnessSlider.value = settings.bionicBoldness;
-    boldnessValue.textContent = `${settings.bionicBoldness}x`;
-    ttsToggle.checked = settings.showFloatingTTS;
-    speedSlider.value = settings.voiceSpeed;
-    speedValue.textContent = `${settings.voiceSpeed}x`;
+    if (enableToggle) enableToggle.checked = settings.enabled;
+    if (fixationSlider) fixationSlider.value = settings.fixationRatio * 100;
+    if (fixationValue) fixationValue.textContent = `${settings.fixationRatio * 100}%`;
+    if (boldnessSlider) boldnessSlider.value = settings.bionicBoldness;
+    if (boldnessValue) boldnessValue.textContent = `${settings.bionicBoldness}x`;
+    if (ttsToggle) ttsToggle.checked = settings.showFloatingTTS;
+    if (speedSlider) speedSlider.value = settings.voiceSpeed;
+    if (speedValue) speedValue.textContent = `${settings.voiceSpeed}x`;
 
     const scripts = settings.allowedScripts || ['Latin'];
-    cyrillicToggle.checked = scripts.includes('Cyrillic');
-    greekToggle.checked = scripts.includes('Greek');
-    experimentalToggle.checked = scripts.includes('Experimental (All other scripts)');
+    if (cyrillicToggle) cyrillicToggle.checked = scripts.includes('Cyrillic');
+    if (greekToggle) greekToggle.checked = scripts.includes('Greek');
+    if (experimentalToggle) experimentalToggle.checked = scripts.includes('Experimental (All other scripts)');
 
     // Hydrate primary mode radio buttons
     const mode = settings.primaryMode || 'light';
-    if (mode === 'gray') modeGray.checked = true;
-    else if (mode === 'black') modeBlack.checked = true;
-    else modeLight.checked = true;
+    if (mode === 'gray' && modeGray) modeGray.checked = true;
+    else if (mode === 'black' && modeBlack) modeBlack.checked = true;
+    else if (modeLight) modeLight.checked = true;
 
     // Hydrate additive feature checkboxes
-    focusToggle.checked = settings.focusEnabled || false;
-    bwToggle.checked = settings.bwEnabled || false;
-    hcToggle.checked = settings.hcEnabled || false;
-    nightLightToggle.checked = settings.nightLightEnabled || false;
-    adhdToggle.checked = settings.adhdEnabled || false;
-    readerToggle.checked = settings.readerModeEnabled || false;
+    if (focusToggle) focusToggle.checked = settings.focusEnabled || false;
+    if (bwToggle) bwToggle.checked = settings.bwEnabled || false;
+    if (hcToggle) hcToggle.checked = settings.hcEnabled || false;
+    if (nightLightToggle) nightLightToggle.checked = settings.nightLightEnabled || false;
+    if (adhdToggle) adhdToggle.checked = settings.adhdEnabled || false;
+    if (readerToggle) readerToggle.checked = settings.readerModeEnabled || false;
 
     updateBlacklistBtnUI(settings.blacklist.includes(currentHostname));
   });
 
-  enableToggle.addEventListener('change', (e) => {
+  if (enableToggle) enableToggle.addEventListener('change', (e) => {
     currentSettings.enabled = e.target.checked;
     queueSaveSettings();
   });
 
-  fixationSlider.addEventListener('input', (e) => {
-    fixationValue.textContent = `${e.target.value}%`;
+  if (fixationSlider) fixationSlider.addEventListener('input', (e) => {
+    if (fixationValue) fixationValue.textContent = `${e.target.value}%`;
     currentSettings.fixationRatio = parseInt(e.target.value) / 100;
     queueSaveSettings();
   });
 
-  boldnessSlider.addEventListener('input', (e) => {
+  if (boldnessSlider) boldnessSlider.addEventListener('input', (e) => {
     const val = parseFloat(e.target.value).toFixed(1);
-    boldnessValue.textContent = `${val}x`;
+    if (boldnessValue) boldnessValue.textContent = `${val}x`;
     currentSettings.bionicBoldness = parseFloat(val);
     queueSaveSettings();
   });
 
-  ttsToggle.addEventListener('change', (e) => {
+  if (ttsToggle) ttsToggle.addEventListener('change', (e) => {
     currentSettings.showFloatingTTS = e.target.checked;
     queueSaveSettings();
   });
 
-  speedSlider.addEventListener('input', (e) => {
+  if (speedSlider) speedSlider.addEventListener('input', (e) => {
     const val = parseFloat(e.target.value).toFixed(1);
-    speedValue.textContent = `${val}x`;
+    if (speedValue) speedValue.textContent = `${val}x`;
     currentSettings.voiceSpeed = parseFloat(val);
     queueSaveSettings();
   });
@@ -147,45 +149,48 @@ async function init() {
     queueSaveSettings();
   }
 
-  cyrillicToggle.addEventListener('change', (e) => toggleScript('Cyrillic', e.target.checked));
-  greekToggle.addEventListener('change', (e) => toggleScript('Greek', e.target.checked));
-  experimentalToggle.addEventListener('change', (e) => toggleScript('Experimental (All other scripts)', e.target.checked));
+  if (cyrillicToggle) cyrillicToggle.addEventListener('change', (e) => toggleScript('Cyrillic', e.target.checked));
+  if (greekToggle) greekToggle.addEventListener('change', (e) => toggleScript('Greek', e.target.checked));
+  if (experimentalToggle) experimentalToggle.addEventListener('change', (e) => toggleScript('Experimental (All other scripts)', e.target.checked));
 
   // Primary Mode Radio Buttons (mutually exclusive)
-  document.querySelectorAll('input[name="primary-mode"]').forEach(radio => {
-    radio.addEventListener('change', (e) => {
-      currentSettings.primaryMode = e.target.value;
-      queueSaveSettings();
+  const primaryModes = document.querySelectorAll('input[name="primary-mode"]');
+  if (primaryModes) {
+    primaryModes.forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        currentSettings.primaryMode = e.target.value;
+        queueSaveSettings();
+      });
     });
-  });
+  }
 
   // Additive Feature Checkboxes (combinable)
-  focusToggle.addEventListener('change', (e) => {
+  if (focusToggle) focusToggle.addEventListener('change', (e) => {
     currentSettings.focusEnabled = e.target.checked;
     queueSaveSettings();
   });
 
-  bwToggle.addEventListener('change', (e) => {
+  if (bwToggle) bwToggle.addEventListener('change', (e) => {
     currentSettings.bwEnabled = e.target.checked;
     queueSaveSettings();
   });
 
-  hcToggle.addEventListener('change', (e) => {
+  if (hcToggle) hcToggle.addEventListener('change', (e) => {
     currentSettings.hcEnabled = e.target.checked;
     queueSaveSettings();
   });
 
-  nightLightToggle.addEventListener('change', (e) => {
+  if (nightLightToggle) nightLightToggle.addEventListener('change', (e) => {
     currentSettings.nightLightEnabled = e.target.checked;
     queueSaveSettings();
   });
 
-  adhdToggle.addEventListener('change', (e) => {
+  if (adhdToggle) adhdToggle.addEventListener('change', (e) => {
     currentSettings.adhdEnabled = e.target.checked;
     queueSaveSettings();
   });
 
-  readerToggle.addEventListener('change', (e) => {
+  if (readerToggle) readerToggle.addEventListener('change', (e) => {
     currentSettings.readerModeEnabled = e.target.checked;
     queueSaveSettings();
   });
@@ -194,27 +199,32 @@ async function init() {
   const tabBtns = document.querySelectorAll('.tab-btn');
   const tabContents = document.querySelectorAll('.tab-content');
 
-  tabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      tabBtns.forEach(b => b.classList.remove('active'));
-      tabContents.forEach(c => c.classList.remove('active'));
-      
-      btn.classList.add('active');
-      const targetId = btn.getAttribute('data-target');
-      document.getElementById(targetId).classList.add('active');
+  if (tabBtns) {
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        if (tabContents) tabContents.forEach(c => c.classList.remove('active'));
+        
+        btn.classList.add('active');
+        const targetId = btn.getAttribute('data-target');
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) targetEl.classList.add('active');
+      });
     });
-  });
+  }
 
-  blacklistBtn.addEventListener('click', () => {
-    const isBlacklisted = currentSettings.blacklist.includes(currentHostname);
-    if (isBlacklisted) {
-      currentSettings.blacklist = currentSettings.blacklist.filter(h => h !== currentHostname);
-    } else {
-      if (currentHostname) currentSettings.blacklist.push(currentHostname);
-    }
-    updateBlacklistBtnUI(!isBlacklisted);
-    queueSaveSettings();
-  });
+  if (blacklistBtn) {
+    blacklistBtn.addEventListener('click', () => {
+      const isBlacklisted = currentSettings.blacklist.includes(currentHostname);
+      if (isBlacklisted) {
+        currentSettings.blacklist = currentSettings.blacklist.filter(h => h !== currentHostname);
+      } else {
+        if (currentHostname) currentSettings.blacklist.push(currentHostname);
+      }
+      updateBlacklistBtnUI(!isBlacklisted);
+      queueSaveSettings();
+    });
+  }
 }
 
 function updateBlacklistBtnUI(isBlacklisted) {
@@ -242,8 +252,10 @@ function notifyActiveTab(settingsPayload) {
         action: "settings_updated",
         settings: settingsPayload 
       }).catch(() => {
-        currentDomainEl.textContent = "⚠️ Cannot modify this page";
-        currentDomainEl.style.color = "#d32f2f";
+        if (currentDomainEl) {
+          currentDomainEl.textContent = "⚠️ Cannot modify this page";
+          currentDomainEl.style.color = "#d32f2f";
+        }
         disableAllInputs();
       });
     }

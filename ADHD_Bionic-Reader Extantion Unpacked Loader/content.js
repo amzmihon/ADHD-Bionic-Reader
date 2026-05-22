@@ -2,7 +2,7 @@
 const DEFAULT_SETTINGS = {
   enabled: true,
   fixationRatio: 0.4,
-  bionicBoldness: 1.2,
+  bionicBoldness: 2.0,
   blacklist: [],
   showFloatingTTS: true,
   voiceSpeed: 1.0,
@@ -396,8 +396,7 @@ function injectStyles(settings) {
     style.id = 'bionic-styles';
     if (document.head) document.head.appendChild(style);
   }
-  
-  const strokeWidth = settings ? settings.bionicBoldness : 1.2;
+  const strokeWidth = settings ? settings.bionicBoldness : 2.0;
   
   style.textContent = `
     ::highlight(bionic-highlight) {
@@ -571,6 +570,7 @@ function applyVisualSettings(settings) {
     }
 
     if (isDarkReaderNeeded) {
+      DarkReader.setFetchMethod(window.fetch);
       DarkReader.enable(theme);
     } else {
       DarkReader.disable();
@@ -678,53 +678,78 @@ function enableReaderMode() {
 
   readerModeOverlay = document.createElement('div');
   readerModeOverlay.id = 'bionic-reader-overlay';
+  const shadow = readerModeOverlay.attachShadow({ mode: 'closed' });
   
-  // Clean, distraction-free styling that inherits Dark Reader automatically
-  readerModeOverlay.innerHTML = `
+  // CSP Sanitization Phase (Deep Scrubbing)
+  const parser = new DOMParser();
+  const parsedDoc = parser.parseFromString(article.content, 'text/html');
+  
+  // 1. Remove dangerous tags
+  parsedDoc.querySelectorAll('script, noscript, object, embed, iframe, link').forEach(el => el.remove());
+  
+  // 2. Remove dangerous inline attributes (XSS prevention)
+  parsedDoc.querySelectorAll('*').forEach(el => {
+    Array.from(el.attributes).forEach(attr => {
+      if (attr.name.toLowerCase().startsWith('on')) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+  
+  const sanitizedContent = parsedDoc.body.innerHTML;
+
+  shadow.innerHTML = `
     <style>
-      #bionic-reader-overlay {
+      :host {
+        display: block;
         position: absolute;
         top: 0; left: 0; right: 0; min-height: 100vh;
         background-color: transparent;
-        z-index: 2147483645; /* Below TTS and ADHD borders */
+        z-index: 2147483645;
         padding: 40px 20px;
         box-sizing: border-box;
       }
-      #bionic-reader-overlay .reader-content-wrapper {
+      .reader-content-wrapper {
         max-width: 800px;
         margin: 0 auto;
         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         font-size: 18px;
         line-height: 1.6;
       }
-      #bionic-reader-overlay h1 {
+      h1 {
         font-size: 2.2em;
         margin-bottom: 0.5em;
         line-height: 1.2;
       }
-      #bionic-reader-overlay img {
+      img {
         max-width: 100%;
         height: auto;
         border-radius: 8px;
         margin: 16px 0;
       }
-      #bionic-reader-overlay hr {
+      hr {
         border: 0;
         border-top: 1px solid #ccc;
         margin: 32px 0;
       }
     </style>
     <div class="reader-content-wrapper">
-      <h1>${article.title}</h1>
       <hr>
-      ${article.content}
+      ${sanitizedContent}
     </div>
   `;
   
+  // Safe Title Injection
+  const wrapper = shadow.querySelector('.reader-content-wrapper');
+  const titleEl = document.createElement('h1');
+  titleEl.textContent = article.title;
+  wrapper.insertBefore(titleEl, wrapper.firstChild);
+  
   document.body.appendChild(readerModeOverlay);
   
-  // The Bionic Text MutationObserver will automatically detect this new DOM node
-  // and process it. TTS will work because it's standard text selection.
+  // Process the shadow DOM wrapper for Bionic text manually, since the global mutation observer won't penetrate the closed root
+  processNode(wrapper);
+  // TTS will work because it's standard text selection, but we might need to handle shadow DOM selection manually if the TTS engine checks document.getSelection().
 }
 
 function disableReaderMode() {
