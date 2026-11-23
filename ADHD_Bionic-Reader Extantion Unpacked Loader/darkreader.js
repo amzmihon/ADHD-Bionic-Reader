@@ -6924,12 +6924,16 @@
         );
         document.dispatchEvent(new CustomEvent("__darkreader__cleanUp"));
         {
-            const proxyScript = createOrUpdateScript("darkreader--proxy");
-            proxyScript.append(
-                `(${injectProxy})(${enableStyleSheetsProxy}, ${enableCustomElementRegistryProxy})`
-            );
-            document.head.insertBefore(proxyScript, rootVarsStyle.nextSibling);
-            proxyScript.remove();
+            try {
+                const proxyScript = createOrUpdateScript("darkreader--proxy");
+                proxyScript.append(
+                    `(${injectProxy})(${enableStyleSheetsProxy}, ${enableCustomElementRegistryProxy})`
+                );
+                document.head.insertBefore(proxyScript, rootVarsStyle.nextSibling);
+                proxyScript.remove();
+            } catch (err) {
+                console.warn("Dark Reader proxy script injection blocked by strict CSP.");
+            }
         }
     }
     const shadowRootsWithOverrides = new Set();

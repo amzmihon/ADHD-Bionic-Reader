@@ -1,10 +1,8 @@
 const DEFAULT_SETTINGS = {
   enabled: true,
   fixationRatio: 0.4,
-  bionicBoldness: 2.0,
+  bionicBoldness: 1.0,
   blacklist: [],
-  showFloatingTTS: true,
-  voiceSpeed: 1.0,
   allowedScripts: ['Latin'],
   primaryMode: 'light',
   focusEnabled: false,
@@ -12,7 +10,9 @@ const DEFAULT_SETTINGS = {
   hcEnabled: false,
   nightLightEnabled: false,
   adhdEnabled: false,
-  readerModeEnabled: false
+  readerModeEnabled: false,
+  readerTheme: 'auto',
+  readerFontSize: 19
 };
 
 let currentSettings = { ...DEFAULT_SETTINGS };
@@ -22,9 +22,6 @@ const fixationSlider = document.getElementById('fixation-slider');
 const fixationValue = document.getElementById('fixation-value');
 const boldnessSlider = document.getElementById('boldness-slider');
 const boldnessValue = document.getElementById('boldness-value');
-const ttsToggle = document.getElementById('tts-toggle');
-const speedSlider = document.getElementById('speed-slider');
-const speedValue = document.getElementById('speed-value');
 const blacklistBtn = document.getElementById('blacklist-btn');
 const currentDomainEl = document.getElementById('current-domain');
 
@@ -81,9 +78,6 @@ async function init() {
     if (fixationValue) fixationValue.textContent = `${settings.fixationRatio * 100}%`;
     if (boldnessSlider) boldnessSlider.value = settings.bionicBoldness;
     if (boldnessValue) boldnessValue.textContent = `${settings.bionicBoldness}x`;
-    if (ttsToggle) ttsToggle.checked = settings.showFloatingTTS;
-    if (speedSlider) speedSlider.value = settings.voiceSpeed;
-    if (speedValue) speedValue.textContent = `${settings.voiceSpeed}x`;
 
     const scripts = settings.allowedScripts || ['Latin'];
     if (cyrillicToggle) cyrillicToggle.checked = scripts.includes('Cyrillic');
@@ -104,6 +98,11 @@ async function init() {
     if (adhdToggle) adhdToggle.checked = settings.adhdEnabled || false;
     if (readerToggle) readerToggle.checked = settings.readerModeEnabled || false;
 
+    // Hydrate reader theme radio buttons
+    const readerTheme = settings.readerTheme || 'auto';
+    const readerThemeRadio = document.querySelector(`input[name="reader-theme"][value="${readerTheme}"]`);
+    if (readerThemeRadio) readerThemeRadio.checked = true;
+
     updateBlacklistBtnUI(settings.blacklist.includes(currentHostname));
   });
 
@@ -122,18 +121,6 @@ async function init() {
     const val = parseFloat(e.target.value).toFixed(1);
     if (boldnessValue) boldnessValue.textContent = `${val}x`;
     currentSettings.bionicBoldness = parseFloat(val);
-    queueSaveSettings();
-  });
-
-  if (ttsToggle) ttsToggle.addEventListener('change', (e) => {
-    currentSettings.showFloatingTTS = e.target.checked;
-    queueSaveSettings();
-  });
-
-  if (speedSlider) speedSlider.addEventListener('input', (e) => {
-    const val = parseFloat(e.target.value).toFixed(1);
-    if (speedValue) speedValue.textContent = `${val}x`;
-    currentSettings.voiceSpeed = parseFloat(val);
     queueSaveSettings();
   });
 
@@ -195,6 +182,17 @@ async function init() {
     queueSaveSettings();
   });
 
+  // Reader Theme Radio Buttons
+  const readerThemeRadios = document.querySelectorAll('input[name="reader-theme"]');
+  if (readerThemeRadios) {
+    readerThemeRadios.forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        currentSettings.readerTheme = e.target.value;
+        queueSaveSettings();
+      });
+    });
+  }
+
   // Tab Switching Logic
   const tabBtns = document.querySelectorAll('.tab-btn');
   const tabContents = document.querySelectorAll('.tab-content');
@@ -228,12 +226,14 @@ async function init() {
 }
 
 function updateBlacklistBtnUI(isBlacklisted) {
-  if (isBlacklisted) {
-    blacklistBtn.textContent = "Enable on this site";
-    blacklistBtn.classList.add('blacklisted');
-  } else {
-    blacklistBtn.textContent = "Disable on this site";
-    blacklistBtn.classList.remove('blacklisted');
+  if (blacklistBtn) {
+    if (isBlacklisted) {
+      blacklistBtn.textContent = "Enable on this site";
+      blacklistBtn.classList.add('blacklisted');
+    } else {
+      blacklistBtn.textContent = "Disable on this site";
+      blacklistBtn.classList.remove('blacklisted');
+    }
   }
 }
 

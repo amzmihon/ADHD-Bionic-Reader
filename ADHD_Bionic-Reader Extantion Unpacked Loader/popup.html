@@ -384,7 +384,6 @@
 
   <div class="tab-container">
     <button class="tab-btn active" data-target="tab-bionic">Bionic Text</button>
-    <button class="tab-btn" data-target="tab-audio">Audio (TTS)</button>
     <button class="tab-btn" data-target="tab-env">Environment</button>
     <button class="tab-btn" data-target="tab-reader">Reader</button>
   </div>
@@ -411,9 +410,9 @@
     <div class="setting-group">
       <div class="label-row">
         <label for="boldness-slider">Bionic Boldness</label>
-        <span class="slider-value" id="boldness-value">2.0x</span>
+        <span class="slider-value" id="boldness-value">1.0x</span>
       </div>
-      <input type="range" id="boldness-slider" min="0.1" max="5.0" value="2.0" step="0.1">
+      <input type="range" id="boldness-slider" min="0.1" max="5.0" value="1.0" step="0.1">
     </div>
 
     <details style="margin-bottom: 16px; font-size: 13px;">
@@ -443,26 +442,6 @@
         </div>
       </div>
     </details>
-  </div>
-
-  <div id="tab-audio" class="tab-content">
-    <div class="setting-group">
-      <div class="label-row">
-        <label for="tts-toggle">Floating TTS Button</label>
-        <label class="switch">
-          <input type="checkbox" id="tts-toggle" checked>
-          <span class="slider"></span>
-        </label>
-      </div>
-    </div>
-
-    <div class="setting-group">
-      <div class="label-row">
-        <label for="speed-slider">Voice Speed</label>
-        <span class="slider-value" id="speed-value">1.0x</span>
-      </div>
-      <input type="range" id="speed-slider" min="0.5" max="2.0" value="1.0" step="0.1">
-    </div>
   </div>
 
   <div id="tab-env" class="tab-content">
@@ -530,10 +509,42 @@
           <span class="slider"></span>
         </label>
       </div>
-      <p style="font-size: 12px; color: #666; margin-top: 8px;">
+      <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
         Strips away clutter and extracts the main article content for a distraction-free reading experience.
       </p>
     </div>
+
+    <div class="setting-group" style="margin-top: 14px;">
+      <div class="label-row">
+        <label>Reader Theme</label>
+      </div>
+      <div class="radio-group" style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <label style="flex: 1; min-width: 45%; font-size: 12px; display: flex; align-items: center; gap: 4px; cursor: pointer;">
+          <input type="radio" name="reader-theme" value="auto" id="reader-theme-auto" checked> Auto
+        </label>
+        <label style="flex: 1; min-width: 45%; font-size: 12px; display: flex; align-items: center; gap: 4px; cursor: pointer;">
+          <input type="radio" name="reader-theme" value="dark" id="reader-theme-dark"> Dark
+        </label>
+        <label style="flex: 1; min-width: 45%; font-size: 12px; display: flex; align-items: center; gap: 4px; cursor: pointer;">
+          <input type="radio" name="reader-theme" value="black" id="reader-theme-black"> Black
+        </label>
+        <label style="flex: 1; min-width: 45%; font-size: 12px; display: flex; align-items: center; gap: 4px; cursor: pointer;">
+          <input type="radio" name="reader-theme" value="sepia" id="reader-theme-sepia"> Sepia
+        </label>
+        <label style="flex: 1; min-width: 45%; font-size: 12px; display: flex; align-items: center; gap: 4px; cursor: pointer;">
+          <input type="radio" name="reader-theme" value="light" id="reader-theme-light"> Light
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top: 14px;">
+    <button id="blacklist-btn" class="btn">Disable on this site</button>
+  </div>
+
+  <div class="shortcuts-hint" style="margin-top: 12px; font-size: 11px; color: var(--text-muted); text-align: center; display: flex; justify-content: center; gap: 10px;">
+    <span><kbd style="background: var(--bg); padding: 2px 6px; border-radius: 4px; box-shadow: var(--btn-raised); font-size: 10px; font-family: monospace;">Alt+B</kbd> Toggle</span>
+    <span><kbd style="background: var(--bg); padding: 2px 6px; border-radius: 4px; box-shadow: var(--btn-raised); font-size: 10px; font-family: monospace;">Alt+R</kbd> Reader</span>
   </div>
 
   <div class="footer" style="margin-bottom: 4px; margin-top: 16px;">Developed by @amzmihon</div>
