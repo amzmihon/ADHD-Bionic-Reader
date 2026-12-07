@@ -16,6 +16,22 @@ A high-performance browser extension designed for ADHD and neurodivergent reader
 > [!TIP]
 > After installing, the 🔤 icon appears in your toolbar — click it to open the control panel and start reading!
 
+### 📺 Installation Tutorial
+
+**1. Download & Unzip the Release**
+
+![Download and Unzip](assets/gif/install-step-1-download.gif)
+
+**2. Enable Developer Mode & Load Unpacked**
+
+![Load Unpacked Extension](assets/gif/install-step-2-load.gif)
+
+---
+
+## 🎬 Extension Demo
+
+![ADHD Bionic Reader Demo](assets/gif/extension-demo.gif)
+
 ---
 
 ## Features
