@@ -1,0 +1,36 @@
+name: Release Extension
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package Chrome extension
+        run: |
+          cd "ADHD_Bionic-Reader Extantion Unpacked Loader"
+          zip -r "../ADHD_Bionic-Reader_Chrome.zip" .
+
+      - name: Package Firefox extension
+        run: |
+          cd "extension_firefox"
+          zip -r "../ADHD_Bionic-Reader_Firefox.zip" .
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            ADHD_Bionic-Reader_Chrome.zip \
+            ADHD_Bionic-Reader_Firefox.zip \
+            --title "ADHD Bionic Reader ${{ github.ref_name }}" \
+            --generate-notes
